@@ -141,3 +141,14 @@ FROM standardized
 ORDER BY product_id;
 
 ALTER TABLE clean.products ADD PRIMARY KEY (product_id);
+
+-- Products that appear in orders but are missing in products file (P999) -> added as 'Unknown'
+INSERT INTO clean.products (product_id, title, category, price, price_is_imputed)
+SELECT DISTINCT product_id, 'Unknown', 'Unknown', NULL::numeric, false
+FROM clean.orders
+WHERE product_id NOT IN (SELECT product_id FROM clean.products);
+
+-- Relation: orders -> products (added here because products table is created after orders)
+ALTER TABLE clean.orders
+    ADD CONSTRAINT fk_orders_product
+    FOREIGN KEY (product_id) REFERENCES clean.products (product_id);
